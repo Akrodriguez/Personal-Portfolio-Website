@@ -1,220 +1,247 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
-import { projects } from "@/data/projects";
+import Link from "next/link";
+import { ArrowUpRight, BookOpen, ExternalLink } from "lucide-react";
+import { additionalProjects, featuredProjects, type Project } from "@/data/projects";
+import { GitHubIcon } from "@/components/icons/social-icons";
+import { HpcBenchmarkVisual } from "@/components/projects/hpc-benchmark-visual";
 
-export default function Projects() {
+function ProjectVisual({ project }: { project: Project }) {
+  if (project.visualType === "hpc-benchmark") {
+    return <HpcBenchmarkVisual />;
+  }
+  if (project.image) {
+    return (
+      <div className="flex h-full min-h-[260px] items-center justify-center bg-surface-elevated/60 p-4 sm:p-5">
+        <div className="relative h-full min-h-[228px] w-full overflow-hidden rounded-xl border border-border bg-slate-950/90">
+          <Image
+            src={project.image}
+            alt={`${project.title} interface preview`}
+            fill
+            sizes="(min-width: 1024px) 480px, 100vw"
+            className="object-contain p-2"
+          />
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
+export function Projects() {
   return (
     <section
       id="projects"
-      className="relative bg-transparent px-6 py-20 sm:py-24 lg:px-8"
+      aria-labelledby="projects-heading"
+      className="border-b border-border px-4 py-16 sm:px-6 sm:py-24"
     >
-      {/* Background Glow */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-cyan-500/5 blur-3xl" />
-      </div>
-
-      <div className="mx-auto max-w-6xl">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="max-w-2xl"
-        >
-          <p className="font-mono text-sm font-semibold uppercase tracking-[0.22em] text-cyan-400">
-            Featured Work
+      <div className="mx-auto max-w-[1100px]">
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-brand">
+            01 · Selected Work
           </p>
-
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Projects built for real product and data problems.
+          <h2
+            id="projects-heading"
+            className="mt-2.5 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+          >
+            Engineering Projects
           </h2>
-
-          <p className="mt-4 text-base leading-7 text-white/75">
-            A focused mix of full-stack engineering, machine learning, and data
-            analysis work.
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+            Full-stack platforms, GPU-accelerated systems, and machine learning
+            pipelines built with measurable outcomes.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          {projects.map((project, index) => {
-            const isFeatured = project.featured;
+        {/* Flagship & Featured Projects */}
+        <div className="mt-12 space-y-8">
+          {featuredProjects.map((project) => (
+            <article
+              key={project.slug}
+              className="overflow-hidden rounded-2xl border border-border bg-surface transition-colors hover:border-accent-brand/35"
+            >
+              <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
+                {/* Visual Panel */}
+                <div className="min-h-[280px] border-b border-border lg:min-h-[360px] lg:border-b-0 lg:border-r">
+                  <ProjectVisual project={project} />
+                </div>
 
-            return (
-              <motion.article
-                key={project.slug}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.45,
-                  delay: index * 0.08,
-                }}
-                className={`
-                  group
-                  overflow-hidden
-                  rounded-3xl
-                  border
-                  border-white/15
-                  bg-white/[0.05]
-                  backdrop-blur-md
-                  transition-all
-                  duration-300
-                  hover:-translate-y-1
-                  hover:border-cyan-400/40
-                  hover:bg-white/[0.07]
-                  hover:shadow-xl
-                  hover:shadow-cyan-500/10
-                  ${isFeatured ? "lg:col-span-2" : ""}
-                `}
-              >
-                <div
-                  className={`grid ${
-                    isFeatured ? "lg:grid-cols-[1.05fr_0.95fr]" : ""
-                  }`}
-                >
-                  {/* Project Image */}
-                  <div
-                    className={`
-                      relative overflow-hidden bg-slate-950/50
-                      border-b border-white/10
-                      ${
-                        isFeatured
-                          ? "min-h-[420px] lg:border-b-0 lg:border-r"
-                          : "min-h-[260px]"
-                      }
-                    `}
-                  >
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      priority={isFeatured}
-                      sizes={isFeatured ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 100vw"}
-                      className="object-contain p-6 brightness-125 contrast-110 transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-black/10 to-transparent" />
-
-                    <div className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
-                    {project.imageTitle}
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className={`p-6 sm:p-8 ${isFeatured ? "lg:p-10" : ""}`}>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.18em] text-cyan-300">
+                {/* Details Panel */}
+                <div className="flex flex-col justify-between p-6 sm:p-8">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-mono text-xs font-semibold text-accent-brand">
+                        {project.number}
+                      </span>
+                      <span className="text-muted-foreground">/</span>
+                      <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                         {project.category}
                       </span>
-
-                      {isFeatured && (
-                        <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+                      {project.flagship && (
+                        <span className="ml-auto rounded border border-accent-brand/30 bg-accent-brand-muted px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent-brand">
                           Flagship
                         </span>
                       )}
                     </div>
 
-                    <h3
-                      className={`mt-5 font-display font-semibold tracking-tight text-white ${
-                        isFeatured
-                          ? "text-3xl sm:text-4xl"
-                          : "text-2xl"
-                      }`}
-                    >
+                    <h3 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                       {project.title}
                     </h3>
 
-                    <p className="mt-4 text-sm leading-7 text-white/75 sm:text-base">
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
                       {project.summary}
                     </p>
 
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {project.technologies.map((technology) => (
-                        <span
-                          key={technology}
-                          className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-200"
-                        >
-                          {technology}
-                        </span>
-                      ))}
-                    </div>
+                    {/* Up to 3 verified metrics */}
+                    {project.metrics.length > 0 && (
+                      <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-border bg-background/60 p-3">
+                        {project.metrics.map((metric) => (
+                          <div key={metric.label}>
+                            <p className="font-mono text-xs font-semibold text-foreground sm:text-sm">
+                              {metric.value}
+                            </p>
+                            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                              {metric.label}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
-                    <ul className="mt-6 space-y-3 text-sm leading-6 text-white/70">
+                    {/* Engineering highlights */}
+                    <ul className="mt-5 space-y-2 text-sm leading-relaxed text-muted-foreground">
                       {project.highlights.map((highlight) => (
-                        <li key={highlight} className="flex gap-3">
-                          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-cyan-400" />
+                        <li key={highlight} className="flex gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-brand"
+                          />
                           <span>{highlight}</span>
                         </li>
                       ))}
                     </ul>
 
-                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                      <a
-                        href={project.githubUrl || "#"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-disabled={!project.githubUrl}
-                        className="
-                          inline-flex
-                          items-center
-                          justify-center
-                          rounded-full
-                          border
-                          border-white/15
-                          bg-white/[0.06]
-                          px-5
-                          py-3
-                          text-sm
-                          font-semibold
-                          text-white
-                          transition-all
-                          hover:border-cyan-400/40
-                          hover:bg-cyan-400/10
-                          aria-disabled:pointer-events-none
-                          aria-disabled:opacity-50
-                        "
-                      >
-                        <span className="mr-2">🔗</span>
-                        GitHub
-                      </a>
-
-                      <a
-                        href={project.demoUrl || "#"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-disabled={!project.demoUrl}
-                        className="
-                          inline-flex
-                          items-center
-                          justify-center
-                          rounded-full
-                          bg-cyan-400
-                          px-5
-                          py-3
-                          text-sm
-                          font-semibold
-                          text-slate-950
-                          transition-all
-                          hover:scale-[1.02]
-                          hover:bg-cyan-300
-                          aria-disabled:pointer-events-none
-                          aria-disabled:opacity-50
-                        "
-                      >
-                        <ExternalLink className="mr-2 size-4" />
-                        Live Demo
-                      </a>
+                    {/* Stack tags */}
+                    <div className="mt-5 flex flex-wrap gap-1.5">
+                      {project.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md border border-border bg-surface-elevated px-2.5 py-1 font-mono text-xs text-foreground"
+                        >
+                          {tech}
+                        </span>
+                      ))}
                     </div>
                   </div>
+
+                  {/* Action Links */}
+                  <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
+                    {project.hasCaseStudy && (
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent-brand px-4 py-2 text-sm font-semibold text-slate-950 transition-opacity hover:opacity-90"
+                      >
+                        <BookOpen className="size-4" aria-hidden="true" />
+                        Case Study
+                      </Link>
+                    )}
+
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent-brand/50 hover:text-accent-brand"
+                      >
+                        <GitHubIcon className="size-4" />
+                        GitHub
+                      </a>
+                    )}
+
+                    {project.demoUrl && (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent-brand/50 hover:text-accent-brand"
+                      >
+                        <ExternalLink className="size-4" aria-hidden="true" />
+                        Live Demo
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </motion.article>
-            );
-          })}
+              </div>
+            </article>
+          ))}
         </div>
+
+        {/* Compact Additional Projects */}
+        {additionalProjects.length > 0 && (
+          <div className="mt-12">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              Additional Projects
+            </h3>
+            <div className="mt-4 grid gap-4">
+              {additionalProjects.map((project) => (
+                <article
+                  key={project.slug}
+                  className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 sm:flex-row sm:items-center"
+                >
+                  <div className="max-w-2xl">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs text-accent-brand">
+                        {project.number}
+                      </span>
+                      <h4 className="text-lg font-semibold text-foreground">
+                        {project.title}
+                      </h4>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        · {project.category}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-muted-foreground">
+                      {project.summary}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {project.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-accent-brand/50 hover:text-accent-brand"
+                      >
+                        <GitHubIcon className="size-3.5" />
+                        GitHub
+                      </a>
+                    )}
+                    {project.demoUrl && (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-accent-brand/50 hover:text-accent-brand"
+                      >
+                        Demo
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
