@@ -32,8 +32,8 @@ export const skillGroups: SkillGroup[] = [
     skills: ["PyTorch", "Scikit-Learn", "MediaPipe", "Pandas", "NumPy", "XGBoost"],
   },
   {
-    category: "Systems & Infrastructure",
-    skills: ["Linux", "CUDA", "OpenMP", "PBS Professional", "Bash"],
+    category: "Cloud and Devops",
+    skills: ["Linux", "Docker(Basic)", "AWS(Basic)", "Cloud(Basic)", "CI/CD(Basic)"],
   },
   {
     category: "Developer Tools",
